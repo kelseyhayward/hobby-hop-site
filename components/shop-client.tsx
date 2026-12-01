@@ -8,6 +8,7 @@ import { useHolidayActive } from "@/hooks/use-holiday-active"
 import { HOLIDAY } from "@/lib/site-config"
 import type { ProductKey } from "@/lib/products"
 import { getProductSlug } from "@/lib/product-slugs"
+import { getKitContent } from "@/lib/kits"
 import { useCart } from "@/components/cart-provider"
 
 type PricedProduct = { key: ProductKey; name: string; description: string; size: string; image: string; category: "kit" | "canvas"; priceInCents: number | null }
@@ -18,6 +19,8 @@ function ProductCard({ product }: { product: PricedProduct }) {
   const slug = getProductSlug(product.key)
   const isCanvas = product.category === "canvas"
   const detailHref = `/shop/${slug}${isCanvas ? "?option=canvas" : ""}`
+  const kitContent = getKitContent(slug)
+  const cardDescription = !isCanvas ? product.description.replace(/^[^.]+\.\s*/, "") : product.description
   const inBag = quantities[product.key] ?? 0
   const price = product.priceInCents == null ? "Price unavailable" : new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(product.priceInCents / 100)
 
@@ -28,8 +31,8 @@ function ProductCard({ product }: { product: PricedProduct }) {
       </Link>
     </div>
     <div className="flex flex-1 flex-col gap-4 p-6">
-      <div><p className="mb-2 text-xs font-medium uppercase tracking-wider text-primary">{product.size}</p><h3 className="font-serif text-2xl leading-tight"><Link href={detailHref} className="hover:underline">{product.name}</Link></h3></div>
-      <p className="flex-1 text-sm leading-relaxed text-muted-foreground">{product.description}</p>
+      <div><p className="mb-2 text-xs font-medium uppercase tracking-wider text-primary">{product.size}</p><h3 className="font-serif text-2xl leading-tight"><Link href={detailHref} className="hover:underline">{product.name}</Link></h3>{kitContent && <p className="mt-2 text-sm italic leading-relaxed text-muted-foreground">{kitContent.tagline}</p>}</div>
+      <p className="flex-1 text-sm leading-relaxed text-muted-foreground">{cardDescription}</p>
       <div className="border-t border-border pt-4"><span className="font-serif text-xl">{price}</span></div>
       {isCanvas ? <>
         <button type="button" onClick={() => add(product.key)} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"><ShoppingBag aria-hidden="true" className="size-4" />Add to bag</button>

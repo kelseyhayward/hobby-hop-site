@@ -50,7 +50,7 @@ export function Header() {
   return (
     <div className="fixed inset-x-0 top-0 z-50">
       <AnnouncementBar />
-      <header className="border-b border-border bg-background/80 backdrop-blur-md">
+      <header className="border-b border-border bg-[#F7F0E8]">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <Brand />
           <nav aria-label="Main navigation" className="hidden items-center gap-8 lg:flex">
