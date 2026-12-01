@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { Menu, ShoppingBag } from "lucide-react"
+import { useCart } from "@/components/cart-provider"
 import { AnnouncementBar } from "@/components/announcement-bar"
 import {
   Sheet,
@@ -36,10 +37,12 @@ function Brand() {
 }
 
 function ShopBagLink() {
+  const { count, open } = useCart()
   return (
-    <Link href="/shop" aria-label="Shop" className="inline-flex size-11 items-center justify-center rounded-full text-foreground hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background">
+    <button type="button" onClick={open} aria-label={`Open bag, ${count} ${count === 1 ? "item" : "items"}`} className="relative inline-flex size-11 items-center justify-center rounded-full text-foreground hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background">
       <ShoppingBag aria-hidden="true" className="size-5" />
-    </Link>
+      {count > 0 && <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 grid size-5 place-items-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground">{count > 99 ? "99+" : count}</span>}
+    </button>
   )
 }
 

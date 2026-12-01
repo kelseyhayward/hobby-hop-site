@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import { DM_Serif_Display, Inter } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
+import { CartProvider } from '@/components/cart-provider'
+import { getPricedProducts } from '@/lib/products'
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const dmSerif = DM_Serif_Display({ 
@@ -33,15 +35,18 @@ export const metadata: Metadata = {
   },
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  const products = await getPricedProducts()
   return (
     <html lang="en">
       <body className={`${inter.variable} ${dmSerif.variable} font-sans antialiased`}>
-        {children}
+        <CartProvider products={products.map(({ key, name, image, category, priceInCents }) => ({ key, name, image, category, priceInCents }))}>
+          {children}
+        </CartProvider>
         <Analytics />
       </body>
     </html>
