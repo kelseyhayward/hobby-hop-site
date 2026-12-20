@@ -9,7 +9,7 @@ import { HOLIDAY, isHolidayActive } from "@/lib/site-config"
 import type { ProductKey } from "@/lib/products"
 
 type CatalogProduct = { key: ProductKey; name: string; image: string; category: "kit" | "canvas"; priceInCents: number | null }
-type CartContextValue = { quantities: Partial<Record<ProductKey, number>>; count: number; open: () => void; add: (key: ProductKey, quantity?: number) => void; setQuantity: (key: ProductKey, quantity: number) => void }
+type CartContextValue = { quantities: Partial<Record<ProductKey, number>>; count: number; open: () => void; add: (key: ProductKey, quantity?: number) => void; setQuantity: (key: ProductKey, quantity: number) => void; clear: () => void }
 const CartContext = createContext<CartContextValue | null>(null)
 const STORAGE_KEY = "hobby-hop-cart"
 const currency = (amount: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(amount / 100)
@@ -19,6 +19,12 @@ export function useCart() {
   const value = useContext(CartContext)
   if (!value) throw new Error("useCart must be used inside CartProvider")
   return value
+}
+
+export function ClearBagAfterPaidOrder() {
+  const { clear } = useCart()
+  useEffect(() => clear(), [clear])
+  return null
 }
 
 export function CartProvider({ products, children }: { products: CatalogProduct[]; children: ReactNode }) {
@@ -45,7 +51,9 @@ export function CartProvider({ products, children }: { products: CatalogProduct[
   }, [products])
 
   useEffect(() => {
-    if (hydrated) window.localStorage.setItem(STORAGE_KEY, JSON.stringify(quantities))
+    if (!hydrated) return
+    if (Object.keys(quantities).length === 0) window.localStorage.removeItem(STORAGE_KEY)
+    else window.localStorage.setItem(STORAGE_KEY, JSON.stringify(quantities))
   }, [quantities, hydrated])
 
   useEffect(() => {
@@ -81,6 +89,10 @@ export function CartProvider({ products, children }: { products: CatalogProduct[
     setQuantities((current) => ({ ...current, [key]: Math.min(10, (current[key] ?? 0) + quantity) }))
     open()
   }, [open])
+  const clear = useCallback(() => {
+    window.localStorage.removeItem(STORAGE_KEY)
+    setQuantities({})
+  }, [])
 
   useEffect(() => {
     if (!isOpen) return
@@ -115,7 +127,7 @@ export function CartProvider({ products, children }: { products: CatalogProduct[
     const query = new URLSearchParams(Object.entries(quantities).filter(([, quantity]) => quantity).map(([key, quantity]) => [key, String(quantity)]))
     router.push(`/checkout?${query.toString()}`)
   }
-  const value = useMemo(() => ({ quantities, count, open, add, setQuantity }), [quantities, count, open, add, setQuantity])
+  const value = useMemo(() => ({ quantities, count, open, add, setQuantity, clear }), [quantities, count, open, add, setQuantity, clear])
 
   return <CartContext.Provider value={value}>
     {children}
